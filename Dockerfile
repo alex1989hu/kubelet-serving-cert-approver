@@ -13,7 +13,7 @@
 # limitations under the License.
 #
 
-FROM golang:1.27.4 AS builder
+FROM golang:1.27.5 AS builder
 
 # To let GitHub CI driven buildx pass build arguments
 ARG TARGETOS
