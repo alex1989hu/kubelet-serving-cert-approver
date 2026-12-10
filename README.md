@@ -46,6 +46,7 @@ The consumed API has been stable since `v1.22`. However, E2E tests have been rem
 | `v1.34`        | &check;    |
 | `v1.35`        | &check;    |
 | `v1.36`        | &check;    |
+| `v1.37`        | &check;    |
 
 ## Prometheus Metrics
 
