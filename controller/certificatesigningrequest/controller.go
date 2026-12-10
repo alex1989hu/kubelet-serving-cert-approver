@@ -28,7 +28,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	k8sclient "k8s.io/client-go/kubernetes"
-	"k8s.io/client-go/tools/record"
+	"k8s.io/client-go/tools/events"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/builder"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
@@ -36,7 +36,10 @@ import (
 	"github.com/alex1989hu/kubelet-serving-cert-approver/metrics"
 )
 
-const eventWarningReason = "ApproveFailed"
+const (
+	eventAction        = "Approve"
+	eventWarningReason = "ApproveFailed"
+)
 
 var errSubjectAccessReview = errors.New("could not perform Subject Access Review")
 
@@ -45,7 +48,7 @@ type SigningReconciler struct {
 	Client        ctrlclient.Client
 	ClientSet     k8sclient.Interface
 	Scheme        *runtime.Scheme
-	EventRecorder record.EventRecorder
+	EventRecorder events.EventRecorder
 	Logger        *zap.Logger
 }
 
@@ -100,7 +103,7 @@ func (r *SigningReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 
 			reqLogger.Error(message, zap.Error(err))
 			metrics.NumberOfInvalidCertificateSigningRequests.Inc()
-			r.EventRecorder.Event(&csr, corev1.EventTypeWarning, eventWarningReason,
+			r.EventRecorder.Eventf(&csr, nil, corev1.EventTypeWarning, eventWarningReason, eventAction, "%s",
 				message+": "+csr.Name+"): "+err.Error())
 
 			return ctrl.Result{}, err
@@ -111,7 +114,7 @@ func (r *SigningReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 
 			reqLogger.Error(message, zap.Error(errIsKubeletServingCert))
 			metrics.NumberOfInvalidCertificateSigningRequests.Inc()
-			r.EventRecorder.Event(&csr, corev1.EventTypeWarning, eventWarningReason,
+			r.EventRecorder.Eventf(&csr, nil, corev1.EventTypeWarning, eventWarningReason, eventAction, "%s",
 				message+": "+csr.Name+"): "+errIsKubeletServingCert.Error())
 
 			return ctrl.Result{}, fmt.Errorf(
@@ -124,7 +127,7 @@ func (r *SigningReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 
 			reqLogger.Error(message, zap.Error(err))
 			metrics.NumberOfInvalidCertificateSigningRequests.Inc()
-			r.EventRecorder.Event(&csr, corev1.EventTypeWarning, eventWarningReason,
+			r.EventRecorder.Eventf(&csr, nil, corev1.EventTypeWarning, eventWarningReason, eventAction, "%s",
 				message+": "+csr.Name+err.Error())
 
 			return ctrl.Result{}, fmt.Errorf("%s: %w", message, err)
@@ -140,7 +143,7 @@ func (r *SigningReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 
 				reqLogger.Error(message, zap.Error(err))
 				metrics.NumberOfInvalidCertificateSigningRequests.Inc()
-				r.EventRecorder.Event(&csr, corev1.EventTypeWarning, eventWarningReason,
+				r.EventRecorder.Eventf(&csr, nil, corev1.EventTypeWarning, eventWarningReason, eventAction, "%s",
 					message+"("+csr.Name+"): "+err.Error())
 
 				return ctrl.Result{}, fmt.Errorf("%s: %w", message, err)
@@ -152,14 +155,14 @@ func (r *SigningReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 
 			metrics.NumberOfApprovedCertificateRequests.Inc()
 
-			r.EventRecorder.Event(&csr, corev1.EventTypeNormal, "Approved",
+			r.EventRecorder.Eventf(&csr, nil, corev1.EventTypeNormal, "Approved", eventAction, "%s",
 				"The Certificate Signing Request has been approved: "+csr.Name)
 		} else {
 			message := "Node is not authorized. Unable to perform Subject Access Review, "
 
 			reqLogger.Error(message)
 			metrics.NumberOfInvalidCertificateSigningRequests.Inc()
-			r.EventRecorder.Event(&csr, corev1.EventTypeWarning, eventWarningReason,
+			r.EventRecorder.Eventf(&csr, nil, corev1.EventTypeWarning, eventWarningReason, eventAction, "%s",
 				message+": "+csr.Name)
 
 			return ctrl.Result{}, errSubjectAccessReview

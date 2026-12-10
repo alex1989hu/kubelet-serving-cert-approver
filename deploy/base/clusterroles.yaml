@@ -45,7 +45,7 @@ metadata:
     app.kubernetes.io/name: kubelet-serving-cert-approver
 rules:
 - apiGroups:
-  - ""
+  - events.k8s.io
   resources:
   - events
   verbs:

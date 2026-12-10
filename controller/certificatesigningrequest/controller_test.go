@@ -41,7 +41,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/kubernetes/fake"
 	clientgotesting "k8s.io/client-go/testing"
-	"k8s.io/client-go/tools/record"
+	"k8s.io/client-go/tools/events"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	ctrlfake "sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
@@ -389,7 +389,7 @@ func TestReconcileValidCSR(t *testing.T) {
 		},
 	}
 
-	fakeEventRecorder := record.NewFakeRecorder(1)
+	fakeEventRecorder := events.NewFakeRecorder(1)
 	fakeClientset := fake.Clientset{}
 
 	// Provide authorization by fake k8s clientset
@@ -442,7 +442,7 @@ func TestReconcileParseCSRError(t *testing.T) {
 		},
 	}
 
-	fakeEventRecorder := record.NewFakeRecorder(1)
+	fakeEventRecorder := events.NewFakeRecorder(1)
 	fakeClientset := fake.Clientset{}
 
 	//nolint:staticcheck
@@ -496,7 +496,7 @@ func TestReconcileRecognizeError(t *testing.T) {
 		},
 	}
 
-	fakeEventRecorder := record.NewFakeRecorder(1)
+	fakeEventRecorder := events.NewFakeRecorder(1)
 	fakeClientset := fake.Clientset{}
 
 	//nolint:staticcheck
@@ -543,7 +543,7 @@ func TestReconcileAuthorizationError(t *testing.T) {
 		},
 	}
 
-	fakeEventRecorder := record.NewFakeRecorder(1)
+	fakeEventRecorder := events.NewFakeRecorder(1)
 	fakeClientset := fake.Clientset{}
 
 	//nolint:staticcheck
@@ -590,7 +590,7 @@ func TestReconcileAuthorizationDenied(t *testing.T) {
 		},
 	}
 
-	fakeEventRecorder := record.NewFakeRecorder(1)
+	fakeEventRecorder := events.NewFakeRecorder(1)
 	fakeClientset := fake.Clientset{}
 
 	//nolint:staticcheck
@@ -644,7 +644,7 @@ func TestReconcileUpdateApprovalError(t *testing.T) {
 		},
 	}
 
-	fakeEventRecorder := record.NewFakeRecorder(1)
+	fakeEventRecorder := events.NewFakeRecorder(1)
 	fakeClientset := fake.Clientset{}
 
 	// Provide authorization by fake k8s clientset
